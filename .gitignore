@@ -7,3 +7,5 @@ dist/
 .recovery/
 tools/__pycache__/
 PUBLIC_URL.txt
+test-results/
+playwright-report/

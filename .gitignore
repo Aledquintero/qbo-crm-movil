@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.supabase.local.json
+.recovery/
+tools/__pycache__/
+PUBLIC_URL.txt

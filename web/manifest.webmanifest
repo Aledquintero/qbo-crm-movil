@@ -1,0 +1,16 @@
+{
+  "name": "ClickUp — UI Clone",
+  "short_name": "ClickUp",
+  "description": "A mobile UI clone of ClickUp built from its shipped Flutter assets.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17171B",
+  "theme_color": "#17171B",
+  "icons": [
+    { "src": "assets/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

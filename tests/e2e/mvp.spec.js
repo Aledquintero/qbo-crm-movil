@@ -32,8 +32,18 @@ async function login(page, user, pass) {
   await page.click('[data-act="doLogin"]');
   await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20000 });
 }
+async function openSettings(page) {
+  await page.click('[data-act="apps"]');
+  await page.click('[data-act="openSettings"]');
+  await expect(page.locator('[data-screen="settings"]')).toBeVisible({ timeout: 15000 });
+}
+async function openKanban(page) {
+  await page.click('[data-act="apps"]');
+  await page.click('[data-act="openApp:kanban"]');
+  await expect(page.locator('[data-screen="kanban"]')).toBeVisible({ timeout: 15000 });
+}
 async function logout(page) {
-  await page.click('[data-act="tab:settings"]');
+  await openSettings(page);
   await page.click('[data-act="logout"]');
   await expect(page.locator('#loginUser')).toBeVisible({ timeout: 15000 });
 }
@@ -168,7 +178,7 @@ test('flujo admin completo persiste tras recarga', async ({ page }) => {
   await expect(page.locator('[data-screen="task"]')).toContainText('COMPLETADA', { timeout: 15000 });
 
   /* Kanban: mover de etapa (selector táctil) + notificación real */
-  await page.click('[data-act="tab:kanban"]');
+  await openKanban(page);
   const leadCard = page.locator('section.kanban-col[data-stage="lead"] .kanban-card', { hasText: PROJECT }).first();
   await expect(leadCard).toBeVisible({ timeout: 15000 });
   await leadCard.locator('[data-act="kanbanMove"]').click();
@@ -176,7 +186,7 @@ test('flujo admin completo persiste tras recarga', async ({ page }) => {
   await expect(page.locator('.toast.show')).toContainText('Etapa actualizada', { timeout: 15000 });
   await page.reload();
   await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20000 });
-  await page.click('[data-act="tab:kanban"]');
+  await openKanban(page);
   await expect(page.locator('section.kanban-col[data-stage="visita"] .kanban-card', { hasText: PROJECT }).first()).toBeVisible({ timeout: 15000 });
 
   /* Notificación real en Inicio -> archivar con swipe -> Archivadas */
@@ -190,19 +200,27 @@ test('flujo admin completo persiste tras recarga', async ({ page }) => {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 140, { steps: 12 });
   await page.mouse.up();
   await expect(page.locator('.cite-bigcard', { hasText: `Cambio de etapa: ${PROJECT}` })).toHaveCount(0, { timeout: 15000 });
-  await page.click('[data-act="tab:settings"]');
+  await openSettings(page);
   await page.click('[data-act="openArchive"]');
   await expect(page.locator('[data-screen="archive"]')).toContainText(`Cambio de etapa: ${PROJECT}`, { timeout: 15000 });
 
+  /* Complementos -> Documentos: contrato y diseño 3D aparecen en el hub */
+  await page.click('[data-act="apps"]');
+  await expect(page.locator('[data-act="openApp:kanban"]')).toBeVisible();
+  await expect(page.locator('[data-act="openApp:docs"]')).toBeVisible();
+  await page.locator('[data-act="openApp:docs"]').click();
+  await expect(page.locator('[data-screen="docs"]')).toContainText('contrato.pdf', { timeout: 15000 });
+  await expect(page.locator('[data-screen="docs"]')).toContainText('modelo.skp');
+
   /* Editor de etapas (admin) */
-  await page.click('[data-act="tab:settings"]');
+  await openSettings(page);
   await page.click('[data-act="openStages"]');
   await page.fill('#newStageName', STAGE_NAME);
   await page.click('[data-act="addStage"]');
   await expect(page.locator(`input[value="${STAGE_NAME}"]`)).toBeVisible({ timeout: 15000 });
 
   /* Equipo: crear ventas y producción */
-  await page.click('[data-act="tab:settings"]');
+  await openSettings(page);
   await page.click('[data-act="openTeam"]');
   await page.click('[data-act="addUser"]');
   await page.fill('#nuName', 'Ventas E2E');
@@ -237,7 +255,7 @@ test('roles ventas y producción según matriz', async ({ page }) => {
   await expect(page.locator('#ncName')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#ncName')).toHaveCount(0);
-  await page.click('[data-act="tab:settings"]');
+  await openSettings(page);
   await expect(page.locator('[data-act="openStages"]')).toHaveCount(0);
   await expect(page.locator('[data-act="openTeam"]')).toHaveCount(0);
   await openProject(page, PROJECT);
@@ -250,7 +268,7 @@ test('roles ventas y producción según matriz', async ({ page }) => {
   await expect(page.locator('[data-screen="home"]')).not.toContainText('1.190.000');
   await page.click('[data-act="tab:contacts"]');
   await expect(page.locator('[data-act="sheet:new-contact"]')).toHaveCount(0);
-  await page.click('[data-act="tab:settings"]');
+  await openSettings(page);
   await expect(page.locator('[data-act="openStages"]')).toHaveCount(0);
   await expect(page.locator('[data-act="openTeam"]')).toHaveCount(0);
   await openProject(page, PROJECT);

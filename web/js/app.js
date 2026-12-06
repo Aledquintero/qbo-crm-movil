@@ -19,6 +19,7 @@ const state = {
   sheet: null,
   sheetPick: null,
   speedOpen: false,
+  appsOpen: false,
   session: null,
   dbLoaded: false,
   dbStages: [],
@@ -97,6 +98,7 @@ function go(screen, params = {}) {
   state.sheet = null;
   state.sheetPick = null;
   state.speedOpen = false;
+  state.appsOpen = false;
   state.projPop = null;
   state.animNext = true;
   render();
@@ -106,6 +108,7 @@ function back() {
   state.sheet = null;
   state.sheetPick = null;
   state.speedOpen = false;
+  state.appsOpen = false;
   state.animNext = true;
   render();
 }
@@ -114,6 +117,7 @@ function tab(name) {
   state.sheet = null;
   state.sheetPick = null;
   state.speedOpen = false;
+  state.appsOpen = false;
   state.projPop = null;
   state.animNext = true;
   render();
@@ -220,7 +224,7 @@ function spec(label, value) {
   return `<div class="spec-row"><span>${label}</span><strong>${esc(value)}</strong></div>`;
 }
 
-/* ---------- dock flotante: Inicio · Proyectos · Kanban · Contactos · Ajustes ---------- */
+/* ---------- dock flotante: Inicio · Proyectos · Contactos · Complementos ---------- */
 function kanbanGlyph() {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="5" height="8" rx="1.5"/></svg>`;
 }
@@ -234,25 +238,42 @@ function speedActions() {
 function dockHTML(active) {
   const scr = (active && active !== '') ? active : route().screen;
   const cur = scr === 'home' ? 'home'
-    : scr === 'kanban' ? 'kanban'
     : ['projects', 'project', 'ficha', 'design3d', 'task'].includes(scr) ? 'projects'
-    : ['contacts', 'contact'].includes(scr) ? 'contacts'
-    : ['settings', 'archive', 'stages', 'team'].includes(scr) ? 'settings' : '';
+    : ['contacts', 'contact'].includes(scr) ? 'contacts' : '';
+  const open = state.appsOpen;
   const actions = speedActions();
-  const tabFor = (key) => (cur === key || (!cur && key === 'home')) ? 0 : -1;
+  const tabFor = (key) => ((cur === key) || (key === 'apps' && open) || (!cur && key === 'home')) ? 0 : -1;
   return `<div class="dock">
     <nav class="floatnav" aria-label="Navegación principal">
-      <button class="fitem${cur === 'home' ? ' selected' : ''}" data-act="tab:home" aria-label="Inicio" aria-current="${cur === 'home' ? 'page' : 'false'}" tabindex="${tabFor('home')}">${homeGlyph()}</button>
-      <button class="fitem${cur === 'projects' ? ' selected' : ''}" data-act="tab:projects" aria-label="Proyectos" aria-current="${cur === 'projects' ? 'page' : 'false'}" tabindex="${tabFor('projects')}">${hammerGlyph()}</button>
-      <button class="fitem${cur === 'kanban' ? ' selected' : ''}" data-act="tab:kanban" aria-label="Kanban" aria-current="${cur === 'kanban' ? 'page' : 'false'}" tabindex="${tabFor('kanban')}">${kanbanGlyph()}</button>
-      <button class="fitem${cur === 'contacts' ? ' selected' : ''}" data-act="tab:contacts" aria-label="Contactos" aria-current="${cur === 'contacts' ? 'page' : 'false'}" tabindex="${tabFor('contacts')}">${contactGlyph()}</button>
-      <button class="fitem${cur === 'settings' ? ' selected' : ''}" data-act="tab:settings" aria-label="Ajustes" aria-current="${cur === 'settings' ? 'page' : 'false'}" tabindex="${tabFor('settings')}">${icon('settings')}</button>
+      <button class="fitem${cur === 'home' && !open ? ' selected' : ''}" data-act="tab:home" aria-label="Inicio" aria-current="${cur === 'home' ? 'page' : 'false'}" tabindex="${tabFor('home')}">${homeGlyph()}</button>
+      <button class="fitem${cur === 'projects' && !open ? ' selected' : ''}" data-act="tab:projects" aria-label="Proyectos" aria-current="${cur === 'projects' ? 'page' : 'false'}" tabindex="${tabFor('projects')}">${hammerGlyph()}</button>
+      <button class="fitem${cur === 'contacts' && !open ? ' selected' : ''}" data-act="tab:contacts" aria-label="Contactos" aria-current="${cur === 'contacts' ? 'page' : 'false'}" tabindex="${tabFor('contacts')}">${contactGlyph()}</button>
+      <button class="fitem${open ? ' selected open' : ''}" data-act="apps" aria-label="Complementos" aria-expanded="${open}" tabindex="${tabFor('apps')}">${dockGridGlyph()}<span class="fchev">${icon(open ? 'chevronUp' : 'chevronDown', 'xs')}</span></button>
     </nav>
     <div class="speed-wrap">
       ${state.speedOpen ? `<div class="speed-actions" role="menu" aria-label="Crear">${actions.map((a, i) => `<button class="speed-act" style="--d:${actions.length - 1 - i}" role="menuitem" data-act="speed:${a.id}"><span class="speed-chip" aria-hidden="true">${a.label}</span><span class="speed-circ">${icon(a.icon)}</span></button>`).join('')}</div>` : ''}
       <button class="dock-plus${state.speedOpen ? ' open' : ''}" data-act="speed" aria-haspopup="menu" aria-expanded="${state.speedOpen}" aria-label="Crear">${iconTint('plus', 'currentColor', 24)}</button>
     </div>
   </div>`;
+}
+
+/* Panel de Complementos del dock (Tablero + Documentos + Ajustes) */
+const APPS_PANEL = [
+  { id: 'kanban', label: 'Tablero' },
+  { id: 'docs', label: 'Documentos' },
+];
+function appsPanelHTML() {
+  if (!state.appsOpen) return '';
+  return `<div class="apps-scrim" data-act="closeApps"></div>
+    <div class="apps-panel" role="dialog" aria-label="Complementos">
+      <div class="apps-grid">
+        ${APPS_PANEL.map((a, i) => `<button class="app-cell" style="--i:${i}" data-act="openApp:${a.id}">
+          <span class="app-tile">${appIcon(a.id)}</span>
+          <span class="app-label">${a.label}</span>
+        </button>`).join('')}
+      </div>
+      <button class="apps-settings" data-act="openSettings">${icon('settings')}Ajustes</button>
+    </div>`;
 }
 
 /* Expanding search: botón redondo que se abre en píldora */
@@ -436,6 +457,53 @@ function screenKanban() {
       }).join('')}
     </div>
     ${dockHTML('kanban')}
+  </div>`;
+}
+
+/* ---------- documentos (todos los proyectos) ---------- */
+function screenDocs() {
+  const showCommercial = can('commercial.view');
+  const contracts = [];
+  const quotes = [];
+  const designs = [];
+  PROJECTS.forEach((p) => {
+    (CONTRACTS_BY_PROJECT[p.id] || []).forEach((c) => contracts.push({ p, c }));
+    if (showCommercial) (QUOTES_BY_PROJECT[p.id] || []).forEach((q) => quotes.push({ p, q }));
+    (DESIGNS_BY_PROJECT[p.id] || []).forEach((d) => designs.push({ p, d }));
+  });
+  const secTitle = (t) => `<div class="gp-sec" style="margin-top:18px;text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:var(--text)">${t}</div>`;
+  const hasAny = contracts.length || quotes.length || designs.length;
+  return `<div class="screen anim-in" data-screen="docs">
+    <div class="topbar">
+      <button class="icon-btn" data-act="back" aria-label="Atrás">${icon('chevronLeft')}</button>
+      <div class="title-md grow">Documentos</div>
+    </div>
+    <div class="scroll" style="padding:6px 16px 124px">
+      ${!hasAny ? '<div class="gp-empty">Sin documentos<span>Cuando subas contratos, cotizaciones o diseños 3D aparecerán aquí</span></div>' : ''}
+      ${contracts.length ? `${secTitle('Contratos')}
+        <div class="glass-panel" style="padding:4px 16px;margin-top:8px">
+          ${contracts.map(({ p, c }) => `<div class="doc-row">
+            ${c.url ? `<a class="file-main" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="doc-tile">${iconTint('checklist', 'currentColor', 18)}</span><span class="gp-main"><span class="doc-name">${esc(c.title)}</span><span class="doc-sub">${esc(p.name)} · ${esc(c.filename)}${c.signedDate ? ' · ' + esc(fmtDateCL(c.signedDate)) : ''}</span></span></a>` : `<button class="file-main" data-act="openContract" data-id="${c.id}"><span class="doc-tile">${iconTint('checklist', 'currentColor', 18)}</span><span class="gp-main"><span class="doc-name">${esc(c.title)}</span><span class="doc-sub">${esc(p.name)} · ${esc(c.filename)}</span></span></button>`}
+            ${icon('download', 'sm')}
+          </div>`).join('')}
+        </div>` : ''}
+      ${quotes.length ? `${secTitle('Cotizaciones')}
+        <div class="glass-panel" style="padding:4px 16px;margin-top:8px">
+          ${quotes.map(({ p, q }) => `<button class="doc-row" data-act="openQuotePdf" data-id="${q.id}">
+            <span class="doc-tile">${iconTint('doc', 'currentColor', 18)}</span>
+            <span class="gp-main"><span class="doc-name">${esc(q.numero || 'Cotización')} · ${esc(q.concepto)}</span><span class="doc-sub">${esc(p.name)}${q.filename ? ' · ' + esc(q.filename) : ''}</span></span>
+            ${icon('download', 'sm')}
+          </button>`).join('')}
+        </div>` : ''}
+      ${designs.length ? `${secTitle('Diseños 3D')}
+        <div class="glass-panel" style="padding:4px 16px;margin-top:8px">
+          ${designs.map(({ p, d }) => `<div class="doc-row">
+            ${d.url ? `<a class="file-main" href="${esc(d.url)}" target="_blank" rel="noopener" download="${esc(d.filename)}"><span class="doc-tile">${iconTint('box', 'currentColor', 18)}</span><span class="gp-main"><span class="doc-name">${esc(d.filename)}</span><span class="doc-sub">${esc(p.name)}</span></span></a>` : `<button class="file-main" data-act="openDesign" data-id="${d.id}"><span class="doc-tile">${iconTint('box', 'currentColor', 18)}</span><span class="gp-main"><span class="doc-name">${esc(d.filename)}</span><span class="doc-sub">${esc(p.name)}</span></span></button>`}
+            ${icon('download', 'sm')}
+          </div>`).join('')}
+        </div>` : ''}
+    </div>
+    ${dockHTML('')}
   </div>`;
 }
 
@@ -871,7 +939,7 @@ function screenArchive() {
 function screenSettings() {
   const prof = meProfile();
   const readCount = NOTIFICATIONS.filter((n) => n.read).length;
-  return `<div class="screen anim-in">
+  return `<div class="screen anim-in" data-screen="settings">
     <div class="topbar"><div class="title-md grow">Ajustes</div>
     </div>
     <div class="scroll safe-nav">
@@ -1239,6 +1307,7 @@ function render() {
       case 'home': html = screenHome(); break;
       case 'projects': html = screenProjects(); break;
       case 'kanban': html = screenKanban(); break;
+      case 'docs': html = screenDocs(); break;
       case 'contacts': html = screenContacts(); break;
       case 'contact': html = screenContact(r); break;
       case 'project': html = screenProject(r); break;
@@ -1257,7 +1326,7 @@ function render() {
   const anim = state.animNext !== false;
   state.animNext = false;
   app.classList.toggle('static', !anim);
-  app.innerHTML = html + projPopHTML() + sheetHTML() + lightboxHTML();
+  app.innerHTML = html + projPopHTML() + appsPanelHTML() + sheetHTML() + lightboxHTML();
   afterRender();
   if (!anim) {
     const sc = app.querySelector('.scroll');
@@ -1628,6 +1697,16 @@ function afterRender() {
           if ((now.screen === 'project' || now.screen === 'design3d') && (now.kid === proj.id || now.id === proj.id)) render();
         })();
       }
+    }
+  }
+  if (scr === 'docs') {
+    if (!state._signedKeys) state._signedKeys = new Set();
+    if (!state._signedKeys.has('docs')) {
+      state._signedKeys.add('docs');
+      (async () => {
+        for (const p of PROJECTS) await ensureProjectSigned(p.id);
+        if (route().screen === 'docs') render();
+      })();
     }
   }
 
@@ -2228,6 +2307,14 @@ async function handleAct(act, el, id) {
   if (act.startsWith('theme:')) { state.theme = paramsOf(act); savePrefs(); render(); return; }
   if (act.startsWith('toast:')) { toast(paramsOf(act)); return; }
   if (act.startsWith('stageFilter:')) { state.projStageFilter = paramsOf(act); render(); return; }
+  if (act.startsWith('openApp:')) {
+    const appId = paramsOf(act);
+    state.appsOpen = false;
+    if (appId === 'kanban') tab('kanban');
+    else if (appId === 'docs') tab('docs');
+    else render();
+    return;
+  }
   if (act.startsWith('speed:')) {
     const sid = paramsOf(act);
     state.speedOpen = false;
@@ -2274,7 +2361,10 @@ async function handleAct(act, el, id) {
     case 'pickContact': state.createContactId = id; state.newProjectClient = undefined; state.sheetPick = null; render(); break;
     case 'pickProject': state.createProjectKid = id; state.sheetPick = null; render(); break;
     case 'pickAssignee': state.createAssigneeId = id || ''; state.sheetPick = null; render(); break;
-    case 'speed': state.speedOpen = !state.speedOpen; if (state.speedOpen) state._focusSpeed = true; render(); break;
+    case 'apps': state.appsOpen = !state.appsOpen; state.speedOpen = false; render(); break;
+    case 'closeApps': state.appsOpen = false; render(); break;
+    case 'openSettings': state.appsOpen = false; tab('settings'); break;
+    case 'speed': state.speedOpen = !state.speedOpen; if (state.speedOpen) state._focusSpeed = true; state.appsOpen = false; render(); break;
     case 'closeSpeed': state.speedOpen = false; render(); break;
     case 'back': back(); break;
     case 'contact': go('contact', { id }); break;
@@ -2527,6 +2617,7 @@ document.addEventListener('keydown', async (e) => {
       document.querySelector(`.proj-chip-btn[data-id="${tid}"]`)?.focus();
     }
     else if (state.speedOpen) { state.speedOpen = false; render(); document.querySelector('.dock-plus')?.focus(); }
+    else if (state.appsOpen) { state.appsOpen = false; render(); document.querySelector('[data-act="apps"]')?.focus(); }
     else if (state.sheet) { state.sheet = null; state.sheetPick = null; render(); }
     else if (state.stack.length > 1) back();
   }

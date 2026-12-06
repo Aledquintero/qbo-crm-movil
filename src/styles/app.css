@@ -138,7 +138,6 @@ img{display:block}
 .ic.sm{width:18px;height:18px}
 .ic.xs{width:12px;height:12px;opacity:.7}
 .ic.lg{width:26px;height:26px}
-[data-theme="dark"] .ic{filter:invert(1) brightness(1.6);opacity:.9}
 .tint{display:inline-block;flex:0 0 auto;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 
 .avatar{
@@ -2700,3 +2699,82 @@ body{background:var(--bg)}
 
 /* Empty state */
 .empty-state{padding:28px 18px;text-align:center;color:var(--text-2);font-size:13px}
+
+/* Qbo Modular MVP: Layout, Cards, Dock, Speed-Dial, Sheets & Buttons */
+.has-dock{padding-bottom:112px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 8px}
+.sec-title{font-size:13px;font-weight:750;letter-spacing:.02em;text-transform:uppercase;color:var(--text-3)}
+.sec-link{font-size:12.5px;font-weight:650;color:var(--purple);padding:2px 4px}
+.card{
+  display:block;background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:14px;color:var(--text);
+}
+.card:active{background:var(--surface-2)}
+.list-group{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+}
+.list-group .list-row{padding:12px 14px;border-bottom:1px solid var(--border)}
+.list-group .list-row:last-child{border-bottom:0}
+.ic-wrap{
+  width:34px;height:34px;border-radius:10px;background:var(--surface-2);
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--text-2);
+}
+
+/* Dock & FAB */
+.dock-wrap{
+  position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+  display:flex;align-items:center;gap:10px;z-index:130;pointer-events:none;
+}
+.dock-wrap .dock{
+  position:static;left:auto;right:auto;bottom:auto;
+  flex:1;min-width:0;height:60px;padding:0 6px;
+  display:flex;align-items:center;justify-content:space-around;gap:2px;
+  background:color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  border:1px solid var(--border);border-radius:22px;
+  box-shadow:0 10px 28px rgba(0,0,0,.28);pointer-events:auto;
+}
+.dock-btn{
+  flex:1;min-width:0;height:48px;border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10px;font-weight:650;color:var(--text-2);transition:color .15s,background .15s;
+}
+.dock-btn .ic{width:20px;height:20px;opacity:.85}
+.dock-btn.active{color:var(--purple);background:var(--purple-soft)}
+.dock-btn.active .ic{opacity:1}
+.dock-wrap .fab{
+  position:static;right:auto;bottom:auto;flex:0 0 54px;width:54px;height:54px;border-radius:18px;
+  background:linear-gradient(150deg,var(--purple),var(--purple-600));color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 24px rgba(255,165,0,.42);pointer-events:auto;
+  transition:transform .2s cubic-bezier(.22,1,.36,1);
+}
+.dock-wrap .fab.open{transform:rotate(45deg)}
+.dock-wrap .fab .ic{width:22px;height:22px;opacity:1}
+.speed-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);z-index:120}
+.speed-menu{
+  position:absolute;right:16px;bottom:calc(84px + env(safe-area-inset-bottom, 0px));
+  display:flex;flex-direction:column;gap:8px;z-index:135;min-width:190px;
+}
+.speed-item{
+  display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  font-size:13.5px;font-weight:650;box-shadow:var(--shadow);
+}
+.speed-item:active{background:var(--surface-2)}
+
+/* Buttons & Sheets */
+.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 14px;border-radius:10px;font-size:13.5px;font-weight:650;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+  text-decoration:none;
+}
+.btn-ghost:active{opacity:.8}
+.btn-primary.full,.btn-ghost.full{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);z-index:140}
+.sheet-handle{width:40px;height:4px;border-radius:2px;background:var(--border-strong);margin:2px auto 10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px}
+.lightbox-close{position:absolute;top:16px;right:16px;z-index:10;color:#fff;background:rgba(0,0,0,.5)}
+.lightbox-cap{margin-top:10px;color:#fff;font-size:13px;text-align:center}

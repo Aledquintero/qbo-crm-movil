@@ -100,6 +100,15 @@ test('flujo admin completo persiste tras recarga', async ({ page }) => {
   await page.click('[data-act="saveProject"]');
   await expect(page.locator('[data-screen="project"]')).toContainText(PROJECT, { timeout: 15000 });
 
+  /* Edición tocando el campo: Enter -> confirmación -> guarda (sin botón ✏️ superior) */
+  await expect(page.locator('[data-act="editProject"]')).toHaveCount(0);
+  await page.click('[data-act="inlineEdit"][data-field="address"]');
+  await page.fill('.ie-input', 'Calle Nueva 456, Santiago');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.sheet-title')).toContainText('Confirmar cambio', { timeout: 15000 });
+  await page.click('[data-act="confirmFieldSave"]');
+  await expect(page.locator('[data-screen="project"]')).toContainText('Calle Nueva 456', { timeout: 15000 });
+
   /* Ficha técnica */
   await page.click('[data-act="ficha"]');
   await page.click('[data-act="editFicha"]');
@@ -249,6 +258,17 @@ test('flujo admin completo persiste tras recarga', async ({ page }) => {
   await page.selectOption('#nuRole', 'produccion');
   await page.click('[data-act="saveUser"]');
   await expect(page.locator('[data-screen="team"]')).toContainText(PROD_USER, { timeout: 15000 });
+
+  /* Proyectos: actuales separados de históricos */
+  await openKanban(page);
+  await page.locator('.kanban-card', { hasText: PROJECT }).locator('[data-act="kanbanMove"]').click();
+  await page.click('[data-act="setProjectStage"][data-id="entregado"]');
+  await expect(page.locator('.toast.show')).toContainText('Etapa actualizada', { timeout: 15000 });
+  await page.click('[data-act="tab:projects"]');
+  await expect(page.locator('[data-screen="projects"]')).toContainText('Proyectos actuales');
+  await expect(page.locator('[data-screen="projects"]')).toContainText('Históricos');
+  await expect(page.locator('.proj-group[data-group="actuales"]')).not.toContainText(PROJECT);
+  await expect(page.locator('.proj-group[data-group="historicos"]')).toContainText(PROJECT);
 
   /* Sesión persiste tras recarga */
   await page.reload();

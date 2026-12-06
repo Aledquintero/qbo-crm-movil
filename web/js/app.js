@@ -44,6 +44,7 @@ const state = {
   projTab: 0,
   projStageFilter: 'all',
   projPop: null,
+  fieldEdit: null,
   lightbox: null,
   animNext: true,
   notificationsOn: true,
@@ -397,6 +398,8 @@ function screenHome() {
 function screenProjects() {
   const tile = (color, inner) => `<span class="gp-ico" style="background:color-mix(in srgb, ${color} 16%, transparent);color:${color}">${inner}</span>`;
   const filtered = PROJECTS.filter((p) => state.projStageFilter === 'all' || p.stageId === state.projStageFilter);
+  const actuales = filtered.filter((p) => p.active);
+  const historicos = filtered.filter((p) => !p.active).slice().sort((a, b) => (parseISODate(b.fechaInstalacion)?.getTime() || 0) - (parseISODate(a.fechaInstalacion)?.getTime() || 0));
   return `<div class="screen anim-in" data-screen="projects">
     <div class="scroll" style="padding-top:12px;padding-bottom:124px">
       <div class="glass-panel action-panel proj-home-panel">
@@ -410,18 +413,25 @@ function screenProjects() {
           <button class="chip${state.projStageFilter === 'all' ? ' active' : ''}" data-act="stageFilter:all">Todas</button>
           ${STAGES.map((s) => `<button class="chip${state.projStageFilter === s.id ? ' active' : ''}" data-act="stageFilter:${esc(s.id)}"><span style="width:8px;height:8px;border-radius:50%;background:${esc(s.color)};display:inline-block"></span>${esc(s.name)}</button>`).join('')}
         </div>
-        <div class="gp-rows home-rows" id="activeRows">
-          ${filtered.length ? filtered.map((t, i) => {
-            const client = contactOfProject(t);
-            const info = `${t.name} ${client ? client.name : ''} ${t.stageName}`.toLowerCase();
-            return `<button class="gp-row" style="--i:${i + 1}" data-act="project" data-id="${t.id}" data-longpress="project" data-search="${esc(info)}">
-              ${tile(t.color, iconTint('folder', 'currentColor', 18))}
-              <div class="gp-main"><span class="gp-name">${esc(t.name)}</span><span class="gp-sub">${esc(client ? client.name : '')} · ${esc(t.stageName)}${t.delivery ? ' · ' + esc(fmtDateShort(t.delivery)) : ''}</span>${stageSegs(t)}</div>
-              ${can('commercial.view') && t.approvedTotal > 0 ? `<span class="pill gp-pill done">${fmtMoney(t.approvedTotal)}</span>` : approvedPill(t)}
-            </button>`;
-          }).join('') : '<div class="gp-empty">Sin proyectos<span>Prueba con otra etapa o crea el primero</span></div>'}
+        <div id="activeRows">
+          ${filtered.length ? (() => {
+            const row = (t, i, kind) => {
+              const client = contactOfProject(t);
+              const info = `${t.name} ${client ? client.name : ''} ${t.stageName}`.toLowerCase();
+              return `<button class="gp-row" style="--i:${i + 1}" data-act="project" data-id="${t.id}" data-kind="${kind}" data-longpress="project" data-search="${esc(info)}">
+                ${tile(t.color, iconTint('folder', 'currentColor', 18))}
+                <div class="gp-main"><span class="gp-name">${esc(t.name)}</span><span class="gp-sub">${esc(client ? client.name : '')} · ${esc(t.stageName)}${t.delivery ? ' · ' + esc(fmtDateShort(t.delivery)) : ''}</span>${stageSegs(t)}</div>
+                ${can('commercial.view') && t.approvedTotal > 0 ? `<span class="pill gp-pill done">${fmtMoney(t.approvedTotal)}</span>` : approvedPill(t)}
+              </button>`;
+            };
+            const group = (key, label, items, first) => items.length ? `<div class="proj-group" data-group="${key}">
+              <div class="gp-sec" style="margin-top:${first ? '6px' : '18px'};text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:var(--text)">${label} <span class="dim">· ${items.length}</span></div>
+              <div class="gp-rows home-rows">${items.map((t, i) => row(t, i, key)).join('')}</div>
+            </div>` : '';
+            return group('actuales', 'Proyectos actuales', actuales, true) + group('historicos', 'Históricos', historicos, !actuales.length);
+          })() : '<div class="gp-empty">Sin proyectos<span>Prueba con otra etapa o crea el primero</span></div>'}
         </div>
-        <div class="gp-foot"><span id="projCountL">${filtered.length} proyectos · ${esc(WORKSPACE.name)}</span><span>${TASKS.length} tareas</span></div>
+        <div class="gp-foot"><span id="projCountL">${actuales.length} actuales · ${historicos.length} históricos · ${esc(WORKSPACE.name)}</span><span>${TASKS.length} tareas</span></div>
       </div>
     </div>
     ${dockHTML('projects')}
@@ -694,13 +704,16 @@ function screenProject(r) {
   const contracts = CONTRACTS_BY_PROJECT[key] || [];
   const hasFicha = !!((proj.surface && proj.surface !== '—') || (proj.melaminas && proj.melaminas.length) || proj.materialCubierta);
   const rowSpec = (label, value) => `<div class="spec-row"><span>${label}</span><strong>${esc(value)}</strong></div>`;
+  const canEdit = can('projects.edit');
+  const ieRow = (field, label, raw, display, type = 'text') => canEdit
+    ? `<button class="spec-row spec-link" data-act="inlineEdit" data-field="${field}" data-type="${type}" data-label="${label}" data-kid="${key}" data-value="${esc(raw ?? '')}" aria-label="Editar ${label}: ${esc(display)}"><span>${label}</span><strong><span class="ie-val">${esc(display)}</span>${icon('edit', 'xs')}</strong></button>`
+    : rowSpec(label, display);
   return `<div class="screen anim-in" data-screen="project">
     <div class="topbar proj-topbar">
       <button class="icon-btn" data-act="back" aria-label="Atrás">${icon('chevronLeft')}</button>
       <nav class="proj-menu" aria-label="Secciones del proyecto">
         ${tabLabels.map((label, i) => `<button class="proj-tab${i === activeTab ? ' active' : ''}" data-projtab="${i}" role="tab" aria-selected="${i === activeTab}">${label}</button>`).join('')}
       </nav>
-      ${can('projects.edit') ? `<button class="icon-btn" data-act="editProject" data-id="${key}" aria-label="Editar proyecto">${icon('edit')}</button>` : ''}
     </div>
     <div class="proj-progress${proj.active ? '' : ' paused'}">
       <div class="proj-progress-head">
@@ -712,14 +725,14 @@ function screenProject(r) {
     <div class="proj-swipe" id="projSwipe">
       <section class="proj-page" aria-label="Detalles técnicos">
         <div class="glass-panel" style="padding:6px 18px">
-          <div class="spec-project">${esc(proj.name)}</div>
+          ${canEdit ? `<button class="spec-project spec-name-btn" data-act="inlineEdit" data-field="name" data-type="text" data-label="Nombre del proyecto" data-kid="${key}" data-value="${esc(proj.name)}" aria-label="Editar nombre del proyecto"><span class="ie-val">${esc(proj.name)}</span>${icon('edit', 'sm')}</button>` : `<div class="spec-project">${esc(proj.name)}</div>`}
           ${client ? `<button class="spec-row spec-link" data-act="contact" data-id="${client.id}" aria-label="Ir al contacto ${esc(client.name)}">
             <span>Cliente</span>
             <strong class="spec-client"><span class="client-ico" aria-hidden="true">${contactGlyph()}</span><span class="spec-client-name">${esc(client.name)}</span>${icon('chevronRight', 'xs')}</strong>
           </button>` : ''}
-          ${rowSpec('Dirección', proj.address || 'Sin dirección')}
-          ${rowSpec('Fecha de visita', proj.fechaVisita ? fmtDateCL(proj.fechaVisita) : '—')}
-          ${rowSpec('Fecha de instalación', proj.fechaInstalacion ? fmtDateCL(proj.fechaInstalacion) : '—')}
+          ${ieRow('address', 'Dirección', proj.address || '', proj.address || 'Sin dirección')}
+          ${ieRow('fechaVisita', 'Fecha de visita', proj.fechaVisita || '', proj.fechaVisita ? fmtDateCL(proj.fechaVisita) : '—', 'date')}
+          ${ieRow('fechaInstalacion', 'Fecha de instalación', proj.fechaInstalacion || '', proj.fechaInstalacion ? fmtDateCL(proj.fechaInstalacion) : '—', 'date')}
         </div>
         <div class="gp-sec" style="margin-top:18px;text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:var(--text)">Documentos</div>
         <div class="glass-panel" style="padding:4px 16px;margin-top:8px">
@@ -1233,6 +1246,17 @@ function sheetHTML() {
       ${fld('flag', '#F76808', 'Rol', sel('nuRole', Object.entries(ROLE_LABEL).map(([v, l]) => ({ value: v, label: l })), draft.nuRole !== undefined ? draft.nuRole : (u?.role || 'ventas')))}
       <button class="btn-primary" data-act="saveUser">${u ? 'Guardar usuario' : 'Crear usuario'}</button>
     </div>`;
+  } else if (state.sheet === 'confirm-field') {
+    const fe = state.fieldEdit || {};
+    title = 'Confirmar cambio';
+    body = `<div style="padding:0 16px 8px">
+      <div class="del-sub">${esc(fe.label || 'Campo')}:</div>
+      <div class="del-name">${esc(displayFieldValue(fe.field, fe.oldVal))} → ${esc(displayFieldValue(fe.field, fe.newVal))}</div>
+      <div class="del-actions">
+        <button class="del-cancel" data-act="cancelFieldSave">Cancelar</button>
+        <button class="btn-primary" data-act="confirmFieldSave">Guardar</button>
+      </div>
+    </div>`;
   } else if (state.sheet === 'confirm-delete') {
     const t = state.deleteTarget || {};
     const titles = { contact: 'Borrar contacto', project: 'Borrar proyecto', quote: 'Borrar cotización', contract: 'Borrar contrato', design: 'Borrar archivo 3D', photo: 'Borrar foto', stage: 'Borrar etapa', task: 'Borrar tarea' };
@@ -1388,14 +1412,21 @@ function afterRender() {
   if (projInput) {
     projInput.addEventListener('input', (e) => {
       const q = e.target.value.toLowerCase().trim();
-      let visibleAll = 0;
+      let visibleAll = 0, visAct = 0, visHist = 0;
       document.querySelectorAll('#activeRows .gp-row').forEach((el) => {
         const hit = !q || (el.dataset.search || '').includes(q);
         el.style.display = hit ? '' : 'none';
-        if (hit) visibleAll++;
+        if (hit) {
+          visibleAll++;
+          if (el.dataset.kind === 'historicos') visHist++; else visAct++;
+        }
+      });
+      document.querySelectorAll('#activeRows .proj-group').forEach((g) => {
+        const any = [...g.querySelectorAll('.gp-row')].some((r) => r.style.display !== 'none');
+        g.style.display = any ? '' : 'none';
       });
       const foot = $('#projCountL');
-      if (foot) foot.textContent = `${visibleAll} proyectos · ${WORKSPACE.name}`;
+      if (foot) foot.textContent = `${visAct} actuales · ${visHist} históricos · ${WORKSPACE.name}`;
       const wrap = projInput.closest('.xsearch');
       if (wrap && wrap._setCount) wrap._setCount(visibleAll);
     });
@@ -2241,6 +2272,70 @@ async function saveUserForm() {
   toast('Usuario guardado');
 }
 
+/* ---------- edición en línea de campos del proyecto ---------- */
+const FIELD_COLS = { name: 'name', address: 'address', fechaVisita: 'fecha_visita', fechaInstalacion: 'fecha_instalacion' };
+function displayFieldValue(field, val) {
+  if (!val) return '—';
+  if (field === 'fechaVisita' || field === 'fechaInstalacion') return fmtDateCL(val);
+  return val;
+}
+function startInlineEdit(el) {
+  if (!el || el._editing) return;
+  const field = el.dataset.field;
+  if (!field || !FIELD_COLS[field]) return;
+  const valEl = el.querySelector('.ie-val') || el.querySelector('strong');
+  if (!valEl) return;
+  el._editing = true;
+  const orig = el.dataset.value || '';
+  const prevHtml = valEl.innerHTML;
+  const input = document.createElement('input');
+  input.type = el.dataset.type === 'date' ? 'date' : 'text';
+  input.className = 'ie-input';
+  input.value = orig;
+  input.setAttribute('aria-label', el.dataset.label || field);
+  valEl.innerHTML = '';
+  valEl.appendChild(input);
+  try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+  if (input.select) { try { input.select(); } catch (e) { /* noop */ } }
+  const finish = (save) => {
+    if (!el._editing) return;
+    el._editing = false;
+    const val = input.value.trim();
+    if (!save || val === orig) { valEl.innerHTML = prevHtml; return; }
+    if (field === 'name' && !val) { valEl.innerHTML = prevHtml; toastErr('El nombre no puede quedar vacío'); return; }
+    state.fieldEdit = { kid: el.dataset.kid, field, label: el.dataset.label || field, oldVal: orig, newVal: val };
+    state.sheet = 'confirm-field';
+    render();
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+  });
+  input.addEventListener('blur', () => finish(true));
+}
+async function confirmFieldSaveAction() {
+  const fe = state.fieldEdit;
+  state.sheet = null;
+  if (!fe) return;
+  const proj = findProject(fe.kid);
+  const dbVal = fe.field === 'name' ? fe.newVal : (fe.newVal || null);
+  try {
+    await sbUpdate('projects', fe.kid, { [FIELD_COLS[fe.field]]: dbVal });
+  } catch (e) {
+    state.fieldEdit = null;
+    render();
+    toastErr('No se pudo guardar el cambio: ' + e.message);
+    return;
+  }
+  if (proj) {
+    proj[fe.field] = fe.newVal;
+    if (fe.field === 'fechaVisita' || fe.field === 'fechaInstalacion') proj.delivery = proj.fechaInstalacion || proj.fechaVisita;
+  }
+  state.fieldEdit = null;
+  render();
+  toast('Campo actualizado');
+}
+
 /* ---------- eliminación confirmada ---------- */
 async function confirmDeleteConfirmed() {
   const t = state.deleteTarget;
@@ -2430,6 +2525,9 @@ async function handleAct(act, el, id) {
     case 'closeProjPop': state.projPop = null; render(); break;
     case 'kanbanMove': state.stageKid = id; state.sheetPick = null; state.sheet = 'project-stage'; render(); break;
     case 'openProjectStage': state.stageKid = el.dataset.kid; state.sheetPick = null; state.sheet = 'project-stage'; render(); break;
+    case 'inlineEdit': startInlineEdit(el); break;
+    case 'confirmFieldSave': await confirmFieldSaveAction(); break;
+    case 'cancelFieldSave': state.fieldEdit = null; state.sheet = null; render(); break;
     case 'setProjectStage': await moveProjectToStage(el.dataset.kid || state.stageKid, id); state.stageKid = null; break;
     case 'editContact': state.contactTarget = id; state.createDraft = {}; state.sheetPick = null; state.sheet = 'contact-form'; render(); break;
     case 'sheet:new-contact': state.contactTarget = null; state.createDraft = {}; state.sheetPick = null; state.sheet = 'contact-form'; render(); break;

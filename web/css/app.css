@@ -2598,3 +2598,13 @@ body{background:var(--bg)}
   padding:10px 2px;
 }
 .board-edit:focus{border-color:transparent}
+
+/* ---------- v92 · MVP Qbo Modular: ajustes menores sobre el diseño original ---------- */
+.toast.err{background:var(--red);color:#fff}
+.proj-pop{left:16px;right:16px;width:auto;top:auto;bottom:104px;z-index:65}
+.kanban-col.drag-over{outline:2px dashed var(--purple);outline-offset:-6px}
+.kanban-card{cursor:grab}
+.kanban-card:active{cursor:grabbing}
+.stage-chips{margin-top:10px}
+.file-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;background:none;border:0;padding:0;font-family:inherit;text-align:left;cursor:pointer}
+.create-form .sheet-row{margin-top:6px}

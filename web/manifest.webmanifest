@@ -1,7 +1,7 @@
 {
-  "name": "ClickUp — UI Clone",
-  "short_name": "ClickUp",
-  "description": "A mobile UI clone of ClickUp built from its shipped Flutter assets.",
+  "name": "Qbo Modular CRM",
+  "short_name": "Qbo Modular",
+  "description": "CRM de proyectos de mobiliario a medida de Qbo Modular (Chile).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

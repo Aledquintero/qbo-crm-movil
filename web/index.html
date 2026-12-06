@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es-CL" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,12 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="ClickUp" />
+<meta name="apple-mobile-web-app-title" content="Qbo Modular" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="assets/pwa/icon-180.png" />
 <link rel="icon" type="image/png" href="assets/pwa/icon-192.png" />
-<title>ClickUp — Clon de interfaz</title>
-<link rel="stylesheet" href="css/app.css?v=26" />
+<title>Qbo Modular CRM</title>
+<link rel="stylesheet" href="css/app.css?v=27" />
 </head>
 <body>
   <div class="stage">
@@ -21,19 +21,21 @@
     </div>
   </div>
 
-  <script src="js/icons.js?v=26"></script>
-  <script src="js/apps.js?v=26"></script>
-  <script src="js/supabase.js?v=26"></script>
-  <script src="js/data.js?v=26"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="js/icons.js?v=27"></script>
+  <script src="js/apps.js?v=27"></script>
+  <script src="js/vendor/purify.min.js?v=27"></script>
+  <script src="js/supabase.js?v=27"></script>
+  <script src="js/data.js?v=27"></script>
+  <script src="js/app.js?v=27"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').then((reg) => {
+          const hadController = !!navigator.serviceWorker.controller;
           reg.update().catch(() => {});
           let refreshing = false;
           navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (refreshing) return;
+            if (!hadController || refreshing) return;
             refreshing = true;
             location.reload();
           });

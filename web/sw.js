@@ -1,5 +1,5 @@
-/* ClickUp UI clone — offline shell */
-const CACHE = 'clickup-clone-v92';
+/* Qbo Modular CRM — offline shell */
+const CACHE = 'qbo-crm-v27';
 const CORE = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const CORE = [
   './css/app.css',
   './js/icons.js',
   './js/apps.js',
+  './js/vendor/purify.min.js',
   './js/data.js',
   './js/supabase.js',
   './js/app.js',
@@ -31,7 +32,7 @@ self.addEventListener('fetch', (e) => {
   const isDoc = e.request.mode === 'navigate' || e.request.destination === 'document';
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return; // API externa (Supabase): siempre red, nunca cache del SW
-  const isText = url.origin === location.origin && /\.(js|css|webmanifest)(\?.*)?$/.test(url.pathname + url.search);
+  const isText = /\.(js|css|webmanifest)(\?.*)?$/.test(url.pathname + url.search);
   if (isDoc || isText) {
     e.respondWith(
       fetch(e.request).then((res) => {

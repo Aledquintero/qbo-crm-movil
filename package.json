@@ -1,0 +1,13 @@
+{
+  "name": "qbo-modular-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Qbo Modular CRM — PWA vanilla (web/) + Supabase. Sin dependencias de runtime en el frontend (DOMPurify vendorizado en web/js/vendor).",
+  "scripts": {
+    "serve": "python3 tools/serve.py 8080",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

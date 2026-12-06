@@ -1,0 +1,14 @@
+# Ejemplo para servir la carpeta web/ (frontend vanilla, sin build) en la VM con HTTPS automatico.
+# Copia el contenido de web/ a /var/www/qbo-crm/web y reemplaza el dominio por el real (DNS A/AAAA a la IP de la VM).
+crm.qbomodular.cl {
+  root * /var/www/qbo-crm/web
+  encode zstd gzip
+
+  @nostore {
+    path / /index.html /sw.js /manifest.webmanifest /js/* /css/*
+  }
+  header @nostore Cache-Control "no-store, no-cache, must-revalidate"
+
+  try_files {path} /index.html
+  file_server
+}

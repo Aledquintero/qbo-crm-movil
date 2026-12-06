@@ -17,5 +17,5 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
     handler = partial(Handler, directory=os.path.abspath(WEB))
-    print(f'ClickUp UI clone -> http://localhost:{port} (no-store en textos)')
+    print(f'Qbo Modular CRM -> http://localhost:{port} (no-store en textos)')
     ThreadingHTTPServer(('', port), handler).serve_forever()

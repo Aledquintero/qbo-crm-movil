@@ -185,7 +185,7 @@ function findProject(kid, listId) {
 function contactOfProject(proj) { return proj ? findContact(proj.clientId) : null; }
 function stageSegs(proj) {
   if (!STAGES.length) return '';
-  return `<div class="proj-card-segs" aria-hidden="true">${STAGES.map((s, i) => `<span class="proj-card-seg${i <= proj.stageIdx ? ' on' : ''}"${i <= proj.stageIdx ? ` style="background:${esc(s.color)}"` : ''}></span>`).join('')}</div>`;
+  return `<div class="proj-card-segs" aria-hidden="true">${STAGES.map((s, i) => `<span class="proj-card-seg${i <= proj.stageIdx ? ' on' : ''}"${i <= proj.stageIdx ? ` style="--seg:${esc(proj.stageColor)}"` : ''}></span>`).join('')}</div>`;
 }
 function stageInline(proj) {
   return `<span class="stage-inline"><span class="stage-inline-dot" style="background:${esc(proj.stageColor || '#9AA1AC')}"></span>${esc(proj.stageName || '')}</span>`;
@@ -707,7 +707,7 @@ function screenProject(r) {
         <span class="proj-progress-label">Estado actual</span>
         <button class="proj-stage-btn" data-act="openProjectStage" data-kid="${key}" aria-haspopup="listbox" aria-label="Cambiar etapa actual: ${esc(proj.stageName)}"><span class="stage-dot${proj.active ? ' on' : ''}" aria-hidden="true"></span>${esc(proj.stageName)}${icon('chevronDown', 'xs')}</button>
       </div>
-      <div class="proj-segs" role="progressbar" aria-valuenow="${proj.stageIdx + 1}" aria-valuemin="1" aria-valuemax="${Math.max(STAGES.length, 1)}" aria-label="Etapa actual: ${esc(proj.stageName)}">${STAGES.map((s, i) => `<span class="proj-seg${i <= proj.stageIdx ? ' on' : ''}"${i <= proj.stageIdx ? ` style="background:${esc(s.color)}"` : ''}></span>`).join('')}</div>
+      <div class="proj-segs" role="progressbar" aria-valuenow="${proj.stageIdx + 1}" aria-valuemin="1" aria-valuemax="${Math.max(STAGES.length, 1)}" aria-label="Etapa actual: ${esc(proj.stageName)}">${STAGES.map((s, i) => `<span class="proj-seg${i <= proj.stageIdx ? ' on' : ''}"${i <= proj.stageIdx ? ` style="--seg:${esc(proj.stageColor)}"` : ''}></span>`).join('')}</div>
     </div>
     <div class="proj-swipe" id="projSwipe">
       <section class="proj-page" aria-label="Detalles técnicos">

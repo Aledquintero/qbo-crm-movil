@@ -1733,7 +1733,7 @@ body,button,input,select,textarea,optgroup,kbd{
   background:color-mix(in srgb, var(--text) 12%, transparent);
   transition:background .3s ease;
 }
-.proj-seg.on{background:var(--purple)}
+.proj-seg.on{background:var(--seg,var(--purple));box-shadow:0 0 7px color-mix(in srgb, var(--seg,var(--purple)) 70%, transparent)}
 .proj-progress.paused .proj-seg.on{background:var(--text-3)}
 
 /* ---------- v30 · El progreso segmentado va dentro de los mismos márgenes que los paneles ---------- */
@@ -2248,7 +2248,7 @@ select.text-input{appearance:none;-webkit-appearance:none}
 .proj-card-amount{flex:0 0 auto;font-size:13px;line-height:18px;font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}
 .proj-card-segs{margin-top:9px;display:flex;gap:3px}
 .proj-card-seg{flex:1;height:4px;border-radius:999px;background:color-mix(in srgb, var(--text) 12%, transparent)}
-.proj-card-seg.on{background:#00B871}
+.proj-card-seg.on{background:var(--seg,#00B871)}
 
 /* ---------- v66 · Filas planas sin burbujas: mas aire, sin tarjeta interna ni pill ---------- */
 .proj-cards{gap:0;margin-top:6px}

@@ -1423,13 +1423,34 @@ function afterRender() {
     });
   }
 
-  /* Carrusel de notificaciones: swipe vertical para archivar (PATCH read=true) */
+  /* Carrusel de notificaciones: horizontal desliza, vertical archiva (PATCH read=true) */
   document.querySelectorAll('.cite-bigcard').forEach((card) => {
-    let startX = 0, startY = 0, dy = 0, dx = 0, drag = false, mode = null, touchActive = false;
+    const trackEl = card.closest('.cite-track');
+    let startX = 0, startY = 0, dy = 0, dx = 0, drag = false, mode = null, touchActive = false, startScroll = 0;
     const resetCard = () => {
       card.style.transition = 'transform .28s cubic-bezier(.34,1.35,.4,1), opacity .2s ease';
       card.style.transform = '';
       card.style.opacity = '';
+    };
+    const slideStep = () => {
+      if (!trackEl || trackEl.children.length < 2) return 290;
+      const a = trackEl.children[0].offsetLeft, b = trackEl.children[1].offsetLeft;
+      return b > a ? b - a : 290;
+    };
+    const goToSlide = (idx) => {
+      if (!trackEl) return;
+      const slides = [...trackEl.children];
+      if (!slides.length) return;
+      const target = Math.max(0, Math.min(slides.length - 1, idx));
+      const tr = trackEl.getBoundingClientRect();
+      const sr = slides[target].getBoundingClientRect();
+      const padL = parseFloat(getComputedStyle(trackEl).paddingLeft) || 0;
+      trackEl.scrollTo({ left: trackEl.scrollLeft + (sr.left - tr.left) - padL, behavior: 'smooth' });
+    };
+    const snapTrack = () => {
+      if (!trackEl) return;
+      trackEl.style.scrollSnapType = '';
+      goToSlide(Math.round(trackEl.scrollLeft / slideStep()));
     };
     const onMove = (x, y) => {
       dx = x - startX; dy = y - startY;
@@ -1441,6 +1462,9 @@ function afterRender() {
         const rot = Math.max(-2.5, Math.min(2.5, dy * 0.015));
         card.style.transform = `translateY(${dy}px) rotate(${rot}deg)`;
         card.style.opacity = String(Math.max(0.15, 1 - Math.max(0, Math.abs(dy) - 24) / 190));
+      } else if (mode === 'carousel' && trackEl) {
+        trackEl.style.scrollSnapType = 'none';
+        trackEl.scrollLeft = startScroll - dx;
       }
     };
     const finish = (x, y) => {
@@ -1454,6 +1478,9 @@ function afterRender() {
         card.style.transform = `translateY(${dy < 0 ? -135 : 135}%)`;
         card.style.opacity = '0';
         setTimeout(() => archiveNotification(nid), 200);
+      } else if (mode === 'carousel') {
+        card.classList.add('_archived-flag');
+        snapTrack();
       } else {
         resetCard();
       }
@@ -1463,6 +1490,7 @@ function afterRender() {
       if (e.pointerType === 'touch') return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       startX = e.clientX; startY = e.clientY; dy = 0; dx = 0; mode = null; drag = true;
+      startScroll = trackEl ? trackEl.scrollLeft : 0;
       card.style.transition = 'none';
       try { card.setPointerCapture(e.pointerId); } catch (err) { /* eventos sintéticos */ }
     });
@@ -1473,13 +1501,14 @@ function afterRender() {
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
       startX = t.clientX; startY = t.clientY; dy = 0; dx = 0; mode = null; drag = true; touchActive = true;
+      startScroll = trackEl ? trackEl.scrollLeft : 0;
       card.style.transition = 'none';
     }, { passive: true });
     card.addEventListener('touchmove', (e) => {
       if (!touchActive || !drag) return;
       const t = e.touches && e.touches[0];
       if (!t) return;
-      if (e.cancelable && Math.abs(t.clientY - startY) > 12 && Math.abs(t.clientY - startY) > Math.abs(t.clientX - startX)) e.preventDefault();
+      if (e.cancelable && Math.max(Math.abs(t.clientX - startX), Math.abs(t.clientY - startY)) > 8) e.preventDefault();
       onMove(t.clientX, t.clientY);
     }, { passive: false });
     const touchEnd = (e) => {

@@ -1,5 +1,5 @@
 /* Qbo Modular CRM — offline shell */
-const CACHE = 'qbo-crm-v29';
+const CACHE = 'qbo-crm-v31';
 const CORE = [
   './',
   './index.html',

@@ -193,6 +193,19 @@ test('flujo admin completo persiste tras recarga', async ({ page }) => {
   await page.click('[data-act="tab:home"]');
   const notifCard = page.locator('.cite-bigcard', { hasText: `Cambio de etapa: ${PROJECT}` }).first();
   await expect(notifCard).toBeVisible({ timeout: 20000 });
+
+  /* Carrusel: deslizamiento horizontal entre tarjetas */
+  const firstCard = page.locator('.cite-bigcard').first();
+  await firstCard.scrollIntoViewIfNeeded();
+  const fb = await firstCard.boundingBox();
+  await page.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(fb.x + fb.width / 2 - 170, fb.y + fb.height / 2, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  const trackLeft = await page.evaluate(() => document.querySelector('#citeTrack')?.scrollLeft || 0);
+  expect(trackLeft).toBeGreaterThan(40);
+
   await notifCard.scrollIntoViewIfNeeded();
   const box = await notifCard.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

@@ -1734,7 +1734,7 @@ body,button,input,select,textarea,optgroup,kbd{
   transition:background .3s ease;
 }
 .proj-seg.on{background:var(--seg,var(--purple));box-shadow:0 0 7px color-mix(in srgb, var(--seg,var(--purple)) 70%, transparent)}
-.proj-progress.paused .proj-seg.on{background:var(--text-3)}
+.proj-progress.paused .proj-seg.on{background:color-mix(in srgb, var(--seg,var(--text-3)) 55%, transparent);box-shadow:none}
 
 /* ---------- v30 · El progreso segmentado va dentro de los mismos márgenes que los paneles ---------- */
 .proj-progress{margin:14px 32px 0}
@@ -2608,3 +2608,4 @@ body{background:var(--bg)}
 .stage-chips{margin-top:10px}
 .file-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;background:none;border:0;padding:0;font-family:inherit;text-align:left;cursor:pointer}
 .create-form .sheet-row{margin-top:6px}
+.cite-bigcard{touch-action:none}

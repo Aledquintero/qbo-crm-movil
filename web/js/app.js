@@ -706,7 +706,7 @@ function screenProject(r) {
   const rowSpec = (label, value) => `<div class="spec-row"><span>${label}</span><strong>${esc(value)}</strong></div>`;
   const canEdit = can('projects.edit');
   const ieRow = (field, label, raw, display, type = 'text') => canEdit
-    ? `<button class="spec-row spec-link" data-act="inlineEdit" data-field="${field}" data-type="${type}" data-label="${label}" data-kid="${key}" data-value="${esc(raw ?? '')}" aria-label="Editar ${label}: ${esc(display)}"><span>${label}</span><strong><span class="ie-val">${esc(display)}</span>${icon('edit', 'xs')}</strong></button>`
+    ? `<button class="spec-row spec-link" data-act="inlineEdit" data-field="${field}" data-type="${type}" data-label="${label}" data-kid="${key}" data-value="${esc(raw ?? '')}" aria-label="Editar ${label}: ${esc(display)}"><span>${label}</span><strong><span class="ie-val">${esc(display)}</span></strong></button>`
     : rowSpec(label, display);
   return `<div class="screen anim-in" data-screen="project">
     <div class="topbar proj-topbar">
@@ -725,12 +725,18 @@ function screenProject(r) {
     <div class="proj-swipe" id="projSwipe">
       <section class="proj-page" aria-label="Detalles técnicos">
         <div class="glass-panel" style="padding:6px 18px">
-          ${canEdit ? `<button class="spec-project spec-name-btn" data-act="inlineEdit" data-field="name" data-type="text" data-label="Nombre del proyecto" data-kid="${key}" data-value="${esc(proj.name)}" aria-label="Editar nombre del proyecto"><span class="ie-val">${esc(proj.name)}</span>${icon('edit', 'sm')}</button>` : `<div class="spec-project">${esc(proj.name)}</div>`}
+          ${canEdit ? `<button class="spec-project spec-name-btn" data-act="inlineEdit" data-field="name" data-type="text" data-label="Nombre del proyecto" data-kid="${key}" data-value="${esc(proj.name)}" aria-label="Editar nombre del proyecto"><span class="ie-val">${esc(proj.name)}</span></button>` : `<div class="spec-project">${esc(proj.name)}</div>`}
           ${client ? `<button class="spec-row spec-link" data-act="contact" data-id="${client.id}" aria-label="Ir al contacto ${esc(client.name)}">
             <span>Cliente</span>
             <strong class="spec-client"><span class="client-ico" aria-hidden="true">${contactGlyph()}</span><span class="spec-client-name">${esc(client.name)}</span>${icon('chevronRight', 'xs')}</strong>
           </button>` : ''}
-          ${ieRow('address', 'Dirección', proj.address || '', proj.address || 'Sin dirección')}
+          ${(() => {
+            const addr = proj.address || '';
+            const mapsBtn = addr ? `<span class="gmap-badge spec-maps-btn" data-act="openMaps" data-q="${esc(addr)}" role="button" aria-label="Abrir dirección en Google Maps">${iconTint('location', 'currentColor', 11)}</span>` : '';
+            return canEdit
+              ? `<button class="spec-row spec-link" data-act="inlineEdit" data-field="address" data-type="text" data-label="Dirección" data-kid="${key}" data-value="${esc(addr)}" aria-label="Editar dirección: ${esc(addr || 'Sin dirección')}"><span>Dirección</span><strong class="spec-addr"><span class="ie-val">${esc(addr || 'Sin dirección')}</span>${mapsBtn}</strong></button>`
+              : `<div class="spec-row"><span>Dirección</span><strong class="spec-addr">${esc(addr || 'Sin dirección')}${mapsBtn}</strong></div>`;
+          })()}
           ${ieRow('fechaVisita', 'Fecha de visita', proj.fechaVisita || '', proj.fechaVisita ? fmtDateCL(proj.fechaVisita) : '—', 'date')}
           ${ieRow('fechaInstalacion', 'Fecha de instalación', proj.fechaInstalacion || '', proj.fechaInstalacion ? fmtDateCL(proj.fechaInstalacion) : '—', 'date')}
         </div>
@@ -832,7 +838,7 @@ function screenFicha(r) {
         <h1 class="ficha-title">${esc(proj.name)}</h1>
         <div class="ficha-rows">
           ${row('Cliente', client ? client.name : '—')}
-          ${row('Dirección', proj.address || '—')}
+          <div class="ficha-row"><span>Dirección</span><strong class="spec-addr">${esc(proj.address || '—')}${proj.address ? ` <span class="gmap-badge spec-maps-btn" data-act="openMaps" data-q="${esc(proj.address)}" role="button" aria-label="Abrir dirección en Google Maps">${iconTint('location', 'currentColor', 11)}</span>` : ''}</strong></div>
           ${row('Tipo', proj.tipo || '—')}
           ${row('Superficie', proj.surface || '—')}
           ${row('Melaminas', proj.melaminas?.length ? proj.melaminas.join(', ') : '—')}
@@ -2526,6 +2532,12 @@ async function handleAct(act, el, id) {
     case 'kanbanMove': state.stageKid = id; state.sheetPick = null; state.sheet = 'project-stage'; render(); break;
     case 'openProjectStage': state.stageKid = el.dataset.kid; state.sheetPick = null; state.sheet = 'project-stage'; render(); break;
     case 'inlineEdit': startInlineEdit(el); break;
+    case 'openMaps': {
+      const q = (el.dataset.q || '').trim();
+      if (!q) { toastErr('Este proyecto no tiene dirección cargada'); break; }
+      window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), '_blank', 'noopener');
+      break;
+    }
     case 'confirmFieldSave': await confirmFieldSaveAction(); break;
     case 'cancelFieldSave': state.fieldEdit = null; state.sheet = null; render(); break;
     case 'setProjectStage': await moveProjectToStage(el.dataset.kid || state.stageKid, id); state.stageKid = null; break;

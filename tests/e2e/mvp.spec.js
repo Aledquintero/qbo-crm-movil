@@ -108,6 +108,15 @@ test('flujo admin completo persiste tras recarga', async ({ page }) => {
   await expect(page.locator('.sheet-title')).toContainText('Confirmar cambio', { timeout: 15000 });
   await page.click('[data-act="confirmFieldSave"]');
   await expect(page.locator('[data-screen="project"]')).toContainText('Calle Nueva 456', { timeout: 15000 });
+  /* Detalle limpio: sin iconos de lápiz en los campos editables */
+  await expect(page.locator('[data-screen="project"] [data-act="inlineEdit"] .ic')).toHaveCount(0);
+  /* Pin de ubicación: abre Google Maps en la dirección del proyecto */
+  const mapsPopupP = page.waitForEvent('popup', { timeout: 15000 });
+  await page.locator('[data-act="openMaps"]').first().click();
+  const mapsPopup = await mapsPopupP;
+  await mapsPopup.waitForURL(/google\.com\/maps/, { timeout: 20000 }).catch(() => {});
+  expect(mapsPopup.url()).toContain('google.com/maps');
+  await mapsPopup.close();
 
   /* Ficha técnica */
   await page.click('[data-act="ficha"]');

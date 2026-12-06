@@ -2613,3 +2613,5 @@ body{background:var(--bg)}
 .spec-name-btn .ic{width:15px;height:15px;opacity:.55;flex:0 0 auto}
 .spec-row strong .ic{width:13px;height:13px;opacity:.5;margin-left:4px;vertical-align:-2px}
 .ie-input{width:175px;max-width:46vw;background:var(--surface-2);border:1px solid var(--purple);border-radius:8px;padding:5px 9px;color:var(--text);font:inherit;font-size:14px;font-weight:600;text-align:right;outline:none}
+.spec-maps-btn{cursor:pointer;flex:0 0 auto}
+.spec-maps-btn:active{transform:scale(.92)}

@@ -306,3 +306,23 @@ tools/shoot.py · tools/compare.py      capturas y pixelmatch (§7)
 
 Accesibilidad: botones de icono con `aria-label`, panel con `role="dialog"`,
 foco visible heredado de la base, texto ≥10,5 px y movimiento reducido (§6).
+
+---
+
+## 10. Rediseño visual v95/v96 — Swiss Pixel Match + Dark Frosted Glass (Qbo Modular)
+
+Sistema visual vigente en `web/css/app.css` (caché `qbo-crm-v35`, preferencias `qboPrefsV2`) adaptado íntegramente a la paleta muestreada de la referencia suiza/editorial y a toda la app.
+
+- **Mobile-first real:** en teléfonos (`≤600px`), `.device` ocupa `100%` × `100dvh` sin borde ni `border-radius`; el marco de escritorio (`390×844`, radio `38px`) solo se aplica en `@media (min-width:601px) and (min-height:701px)`. Margen lateral uniforme `--gutter: 24px` en todas las pantallas.
+- **Paleta Swiss Pixel Match (relación tonal plana):**
+  - Claro (default): `--bg:#EDEDEB` (canvas pálido), `--surface:#E2E2DF` (cards/contenedores un tono más oscuro, sin bordes ni sombras), `--surface-sub:#CFCFCA` (círculos neutros), `--border:#D5D5D0` (divisores internos), `--bar-off:#D3D3CE`, `--text:#0D0E0E`, `--sub:#70706C`, `--text-3:#9A9A95`, acento único `--accent:#E85A14`.
+  - Oscuro (cohesivo, activable desde Ajustes): `--bg:#141413`, `--surface:#1F1F1D`, `--surface-sub:#30302C`, `--border:#2C2C29`, `--bar-off:#30302C`, `--text:#F2F2EF`, `--sub:#8E8E88`, `--accent:#E85A14`.
+- **Radios ajustados:** `8px` (`--r-card`) en cards, inputs, botones y contenedores; `6px` (`--r-icon`) en badge de reloj, chips, tiles de documentos y pills; `999px` en botones circulares, checks e isla flotante.
+- **Tipografía:** `Inter` (`InterVariable.ttf`) para UI general y `GoogleSans` (`GoogleSans.ttf`, cacheada en runtime por `sw.js`, no precargada en `CORE`) para títulos de proyecto, encabezados de pantalla, montos y cifras clave (`tabular-nums`).
+- **Inicio de 3 bloques (sin KPI strip ni carrusel de notificaciones ni contadores/fracciones):**
+  1. **Barra superior de vencimiento (`.due-bar`):** card `#E2E2DF` (`8px`) con icono cuadrado `#E85A14` (`6px`, negro en ámbar, neutro en calma), título, texto en español (`Vencida hace …` / `Vence en …` / `En …`) y check rápido circular `#CFCFCA`.
+  2. **Tareas pendientes (máx. 5 visibles + scroll animado):** una sola card `#E2E2DF` (`8px`) con `#nextTasks` limitado a `max-height: 316px`, `scroll-snap-type: y proximity`, degradados superior/inferior dinámicos (`.has-top-fade` / `.has-bottom-fade`), entrada escalonada (`taskRowIn`), reveal suave con `IntersectionObserver` para tareas 6+, y `dueOrder()` cronológico con completadas siempre al final.
+  3. **Proyectos en curso (`.home-proj-rail`):** rail horizontal `scroll-snap` de cards `#E2E2DF` (`264px`) con etapa + círculo de flecha (`#E85A14` en el primero, `#CFCFCA` en los demás), título en `GoogleSans`, cliente, mini gráfico suizo de 14 barras (negro + naranja + `#D3D3CE`), y pie con monto (`$` oculto para `produccion`) y fecha. Indicador de puntos `#homeProjDots` sincronizado al scroll.
+- **Navegación atrás nativa (`History API` + `popstate`):** sincronización automática de overlays (`lightbox` → `sheetPick` → `sheet` → `projPop` → `appsOpen` → `speedOpen`), pantallas internas y pestañas (las pestañas secundarias siempre apilan sobre `home` para que el gesto/botón atrás del teléfono vuelva a Inicio en vez de cerrar la app).
+- **Dock flotante y menús en dark frosted glass (inspirado en Floe):** píldora compacta de `52px` (`rgba(18,20,24,.72)` → `rgba(10,11,14,.80)` con `blur(26px) saturate(185%)`, borde fino `rgba(255,255,255,.15)` y highlight interno), iconos nítidos, indicador `.fchev .ic` invertido para legibilidad en ambos temas, botón `+` de `52×52px` en `#E85A14`, y panel `Complementos` / `speed-dial` en el mismo cristal oscuro translúcido.
+

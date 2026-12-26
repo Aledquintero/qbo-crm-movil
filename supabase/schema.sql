@@ -318,6 +318,36 @@ begin
 end;
 $$;
 
+create or replace function public.admin_delete_user(
+  p_admin_id uuid,
+  p_user_id uuid
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_is_admin boolean;
+begin
+  select exists(
+    select 1 from public.app_users a
+    where a.id = p_admin_id and a.role = 'admin' and a.active = true
+  ) into v_is_admin;
+
+  if not v_is_admin then
+    raise exception 'Permiso denegado: se requiere rol admin activo';
+  end if;
+
+  if p_admin_id = p_user_id then
+    raise exception 'No puedes eliminar tu propio usuario admin activo';
+  end if;
+
+  delete from public.app_users where id = p_user_id;
+  return found;
+end;
+$$;
+
 revoke all on function public.login_user(text, text) from public;
 grant execute on function public.login_user(text, text) to anon, authenticated;
 
@@ -329,6 +359,9 @@ grant execute on function public.admin_upsert_user(uuid, uuid, text, text, text,
 
 revoke all on function public.admin_toggle_user(uuid, uuid, boolean) from public;
 grant execute on function public.admin_toggle_user(uuid, uuid, boolean) to anon, authenticated;
+
+revoke all on function public.admin_delete_user(uuid, uuid) from public;
+grant execute on function public.admin_delete_user(uuid, uuid) to anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 4. Row Level Security (RLS)
